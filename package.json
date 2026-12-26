@@ -18,9 +18,9 @@
     "babel-loader": "^10.1.1",
     "clean-webpack-plugin": "^4.0.0",
     "css-loader": "^7.1.2",
-    "cssnano": "^7.0.6",
+    "cssnano": "^7.1.2",
     "gh-pages": "^6.3.0",
-    "html-webpack-plugin": "^5.6.3",
+    "html-webpack-plugin": "^5.6.8",
     "mini-css-extract-plugin": "^2.9.2",
     "postcss-loader": "^8.1.1",
     "webpack": "^5.99.5",
@@ -30,5 +30,8 @@
   "dependencies": {
     "core-js": "^3.41.0",
     "jquery": "^3.7.1"
+  },
+  "overrides": {
+    "domutils": "^4.1.2"
   }
 }
