@@ -31,6 +31,21 @@ const profileAvatarModal = document.querySelector(".popup_type_new_avatar");
 const avatarForm = document.forms["new-avatar"];
 const avatarInput = avatarForm.elements["avatar-link"];
 
+function setAvatarBackground(url) {
+  try {
+    const avatarUrl = new URL(url, window.location.href);
+    if (avatarUrl.protocol !== "http:" && avatarUrl.protocol !== "https:")
+      return;
+
+    avatarEditButton.style.setProperty(
+      "background-image",
+      `url(${JSON.stringify(avatarUrl.href)})`
+    );
+  } catch (err) {
+    console.log(err);
+  }
+}
+
 const addCardModal = document.querySelector(".popup_type_new-card");
 const addCardForm = document.forms["new-place"];
 const addCardButton = document.querySelector(".profile__add-button");
@@ -119,7 +134,7 @@ function handleAvatarFormSubmit(evt) {
         renderLoading(profileAvatarModal, true);
         updateUserAvatar(newAvatarUrl)
           .then((data) => {
-            avatarEditButton.style = `background-image: url('${data.avatar}');`;
+            setAvatarBackground(data.avatar);
             avatarForm.reset();
             closeModal(profileAvatarModal);
           })
@@ -202,7 +217,7 @@ Promise.all([getInitialCards(), getUserInfo()])
   .then(([resCards, resUser]) => {
     profileName.textContent = resUser.name;
     profileDescription.textContent = resUser.about;
-    avatarEditButton.style = `background-image: url('${resUser.avatar}');`;
+    setAvatarBackground(resUser.avatar);
     user = resUser;
     resCards.forEach((cardData) => {
       cardsContainer.append(
