@@ -1,4 +1,5 @@
 import { addLike, removeLike } from './api.js';
+import { getSafeHttpsUrl } from '../utils/url.js';
 
 function createCard({ cardData, handleCardLike, handleCardZoom, deleteCallback, user }) {
   const templateElement = document.querySelector('#card-template');
@@ -14,7 +15,7 @@ function createCard({ cardData, handleCardLike, handleCardZoom, deleteCallback, 
   const likeCounter = cardElement.querySelector('.card__like-counter');
   const deleteButton = cardElement.querySelector('.card__delete-button');
 
-  imageElement.src = cardData.link;
+  imageElement.removeAttribute('src');
   imageElement.alt = cardData.name;
   titleElement.textContent = cardData.name;
   likeCounter.textContent = cardData.likes.length;
@@ -36,7 +37,10 @@ function createCard({ cardData, handleCardLike, handleCardZoom, deleteCallback, 
   });
 
   imageElement.addEventListener('click', () => {
-    handleCardZoom(cardData.name, cardData.link);
+    const safeLink = getSafeHttpsUrl(cardData.link);
+    if (safeLink) {
+      handleCardZoom(cardData.name, safeLink);
+    }
   });
 
   return cardElement;

@@ -15,6 +15,7 @@ import {
   checkMimeType,
   removeCard,
 } from "./components/api.js";
+import { getSafeHttpsUrl } from "./utils/url.js";
 
 const cardsContainer = document.querySelector(".places__list");
 const modals = document.querySelectorAll(".popup");
@@ -32,18 +33,13 @@ const avatarForm = document.forms["new-avatar"];
 const avatarInput = avatarForm.elements["avatar-link"];
 
 function setAvatarBackground(url) {
-  try {
-    const avatarUrl = new URL(url, window.location.href);
-    if (avatarUrl.protocol !== "http:" && avatarUrl.protocol !== "https:")
-      return;
+  const safeUrl = getSafeHttpsUrl(url);
+  if (!safeUrl) return;
 
-    avatarEditButton.style.setProperty(
-      "background-image",
-      `url(${JSON.stringify(avatarUrl.href)})`
-    );
-  } catch (err) {
-    console.log(err);
-  }
+  avatarEditButton.style.setProperty(
+    "background-image",
+    `url(${JSON.stringify(safeUrl)})`
+  );
 }
 
 const addCardModal = document.querySelector(".popup_type_new-card");
@@ -102,10 +98,21 @@ function handleEditProfileFormSubmit(evt) {
 
 function handleAddCardFormSubmit(evt) {
   evt.preventDefault();
+  const safeLink = getSafeHttpsUrl(addCardUrlInput.value);
+  if (!safeLink) {
+    showInputError(
+      addCardForm,
+      addCardUrlInput,
+      "Введите HTTPS-ссылку на изображение",
+      validationConfig
+    );
+    return;
+  }
+
   renderLoading(addCardModal, true);
   const newCard = {
     name: addCardNameInput.value,
-    link: addCardUrlInput.value,
+    link: safeLink,
   };
   postNewCard(newCard)
     .then((cardData) => {
@@ -123,7 +130,17 @@ function handleAddCardFormSubmit(evt) {
 
 function handleAvatarFormSubmit(evt) {
   evt.preventDefault();
-  const newAvatarUrl = avatarInput.value;
+  const newAvatarUrl = getSafeHttpsUrl(avatarInput.value);
+  if (!newAvatarUrl) {
+    showInputError(
+      avatarForm,
+      avatarInput,
+      "Введите HTTPS-ссылку на изображение",
+      validationConfig
+    );
+    return;
+  }
+
   checkMimeType(newAvatarUrl)
     .then((data) => {
       if (
@@ -155,7 +172,10 @@ function handleAvatarFormSubmit(evt) {
 }
 
 function handleCardZoom(name, link) {
-  previewImageElement.src = link;
+  const safeLink = getSafeHttpsUrl(link);
+  if (!safeLink) return;
+
+  previewImageElement.src = safeLink;
   previewImageElement.alt = name;
   previewImageCaption.textContent = name;
   openModal(previewImageModal);
